@@ -373,7 +373,13 @@ static void _StripDrawTab(HDC hdc, RECT const* prc, int idx, bool selected)
     RECT rcText = rc;
     rcText.left += padL;
     rcText.right = rc.right - closeW - padR;
+    // Use Notepad3's own UI font for the tab title (same font as menus/dialogs).
+    HFONT const hfTitle = _TabDoc_EnsureGlyphFont();
+    HFONT const hfOldTitle = hfTitle ? (HFONT)SelectObject(hdc, hfTitle) : NULL;
     DrawTextW(hdc, buf, -1, &rcText, DT_LEFT | DT_VCENTER | DT_SINGLELINE | DT_END_ELLIPSIS | DT_NOPREFIX);
+    if (hfOldTitle) {
+        SelectObject(hdc, hfOldTitle);
+    }
 
     RECT rcClose = rc;
     rcClose.left = rc.right - closeW;
