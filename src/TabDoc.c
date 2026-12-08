@@ -133,10 +133,18 @@ static HFONT _TabDoc_EnsureGlyphFont(void)
         return NULL;
     }
     LOGFONTW lf = { 0 };
-    lf.lfHeight = -ScaleIntToDPI(s_hwndTab, 10);
-    lf.lfWeight = FW_SEMIBOLD;
-    lf.lfCharSet = DEFAULT_CHARSET;
-    StringCchCopyW(lf.lfFaceName, LF_FACESIZE, L"Segoe UI");
+    NONCLIENTMETRICSW ncm = { 0 };
+    ncm.cbSize = sizeof(NONCLIENTMETRICSW);
+    if (SystemParametersInfoW(SPI_GETNONCLIENTMETRICS, ncm.cbSize, &ncm, 0)) {
+        lf = ncm.lfMessageFont;
+        lf.lfHeight = -ScaleIntToDPI(s_hwndTab, 10);
+        lf.lfWeight = FW_SEMIBOLD;
+    } else {
+        lf.lfHeight = -ScaleIntToDPI(s_hwndTab, 10);
+        lf.lfWeight = FW_SEMIBOLD;
+        lf.lfCharSet = DEFAULT_CHARSET;
+        StringCchCopyW(lf.lfFaceName, LF_FACESIZE, L"Segoe UI");
+    }
     s_hfTabGlyph = CreateFontIndirectW(&lf);
     return s_hfTabGlyph;
 }
@@ -155,10 +163,18 @@ static void _PlusBtnEnsureFont(HWND hwnd)
         return;
     }
     LOGFONTW lf = { 0 };
-    lf.lfHeight = -ScaleIntToDPI(hwnd, 14);
-    lf.lfWeight = FW_SEMIBOLD;
-    lf.lfCharSet = DEFAULT_CHARSET;
-    StringCchCopyW(lf.lfFaceName, LF_FACESIZE, L"Segoe UI");
+    NONCLIENTMETRICSW ncm = { 0 };
+    ncm.cbSize = sizeof(NONCLIENTMETRICSW);
+    if (SystemParametersInfoW(SPI_GETNONCLIENTMETRICS, ncm.cbSize, &ncm, 0)) {
+        lf = ncm.lfMessageFont;
+        lf.lfHeight = -ScaleIntToDPI(hwnd, 14);
+        lf.lfWeight = FW_SEMIBOLD;
+    } else {
+        lf.lfHeight = -ScaleIntToDPI(hwnd, 14);
+        lf.lfWeight = FW_SEMIBOLD;
+        lf.lfCharSet = DEFAULT_CHARSET;
+        StringCchCopyW(lf.lfFaceName, LF_FACESIZE, L"Segoe UI");
+    }
     s_hfPlusBtn = CreateFontIndirectW(&lf);
 }
 

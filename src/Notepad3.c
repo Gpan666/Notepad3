@@ -359,6 +359,7 @@ static void _PruneOldDropSnapshots(DWORD maxAgeSecs);
 static bool _IsDropSnapshotPath(const HPATHL hpth);
 static void _RegisterDropSnapshot(const HPATHL hpth);
 static void _CleanupDropSnapshots(bool dropAll);
+static void _MRU_UpdateSession(void);
 static bool Notepad3_RestoreSessionTabs(HWND hwnd);
 static void Notepad3_SaveSessionTabs(void);
 static void Notepad3_SetStartupBulkRedraw(HWND hwndMain, BOOL fRedraw);
@@ -12577,8 +12578,13 @@ bool FileLoad(const HPATHL hfile_pth, const FileLoadFlags fLoadFlags, const DocP
     fioStatus.iEncoding = Settings.DefaultEncoding;
 
     if (!(fLoadFlags & FLF_DontSave)) {
-        if (!FileSave(FSF_Ask)) {
-            return false;
+        // Tabbed edition: for a normal file open, defer the save prompt until we
+        // know whether the file goes into a new tab (previous buffer stays in its tab).
+        bool const deferOpenSave = !(fLoadFlags & FLF_New) && !bReloadFile;
+        if (!deferOpenSave) {
+            if (!FileSave(FSF_Ask)) {
+                return false;
+            }
         }
     }
 
@@ -12589,6 +12595,13 @@ bool FileLoad(const HPATHL hfile_pth, const FileLoadFlags fLoadFlags, const DocP
     }
 
     if (fLoadFlags & FLF_New) {
+
+        // Tabbed edition: create a new tab for "New" unless the current tab is a
+        // fresh disposable empty untitled buffer, so previous documents stay open.
+        bool const reuseCurrent = NP3_IsDisposableEmptyUntitledBuffer();
+        if (!reuseCurrent && !TabDoc_NewTabForNextDocument(Globals.hwndMain)) {
+            return false;
+        }
 
         if (FocusedView.HideNonMatchedLines) {
             EditToggleView(Globals.hwndEdit);
@@ -12657,6 +12670,28 @@ bool FileLoad(const HPATHL hfile_pth, const FileLoadFlags fLoadFlags, const DocP
             Path_Release(hopen_file);
             (void)TabDoc_SwitchToTab(Globals.hwndMain, iExistingTab);
             return true;
+        }
+        // Tabbed edition: open into a new tab so the current document is kept in
+        // the tab bar ("history"). Only reuse the current tab when it is a fresh,
+        // disposable empty untitled buffer.
+        bool const needNewTab = !NP3_IsDisposableEmptyUntitledBuffer() &&
+            (Path_IsNotEmpty(Paths.CurrentFile) || SciCall_GetModify() || (SciCall_GetTextLength() > 0));
+        if (!(fLoadFlags & FLF_DontSave)) {
+            if (needNewTab) {
+                _MRU_UpdateSession();
+                AutoSaveStop();
+                ResetFileObservationData(true);
+            }
+            else if (!FileSave(FSF_Ask)) {
+                Path_Release(hopen_file);
+                return false;
+            }
+        }
+        if (needNewTab) {
+            if (!TabDoc_NewTabForNextDocument(Globals.hwndMain)) {
+                Path_Release(hopen_file);
+                return false;
+            }
         }
     }
 
