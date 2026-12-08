@@ -49,6 +49,8 @@ jobs:
   build:
     name: ${{ matrix.platform }} ${{ matrix.configuration }}
     runs-on: windows-2025-vs2026
+    permissions:
+      contents: write
 
     strategy:
       fail-fast: false
@@ -169,6 +171,26 @@ jobs:
           name: Notepad3-Tabs-Setup-x64
           path: InstallerOutput/*.exe
           retention-days: 30
+
+      - name: Publish installer to Releases
+        if: matrix.platform == 'x64' && github.event_name == 'push' && github.ref == 'refs/heads/tabs'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: tabs-latest
+          name: Notepad3 Tabbed Edition (latest)
+          body: |
+            Notepad3 with tabbed editing, based on latest upstream master.
+
+            - Tab bar with session history (reopens previous tabs)
+            - Notepad3 UI font for tab titles
+            - Single window: all files open as tabs
+            - Registers as a chooseable default app
+
+            Auto-built from the `tabs` branch by GitHub Actions.
+          files: InstallerOutput/*.exe
+          overwrite_files: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Upload artifacts
         uses: actions/upload-artifact@v7
