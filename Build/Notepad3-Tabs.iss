@@ -62,13 +62,18 @@ Root: HKCU; Subkey: "Software\Classes\.md\OpenWithProgids"; ValueType: string; V
 Root: HKCU; Subkey: "Software\Classes\.json\OpenWithProgids"; ValueType: string; ValueName: "Notepad3.Tabbed.txt"; ValueData: ""; Flags: uninsdeletevalue
 Root: HKCU; Subkey: "Software\Classes\.xml\OpenWithProgids"; ValueType: string; ValueName: "Notepad3.Tabbed.txt"; ValueData: ""; Flags: uninsdeletevalue
 Root: HKCU; Subkey: "Software\Classes\.csv\OpenWithProgids"; ValueType: string; ValueName: "Notepad3.Tabbed.txt"; ValueData: ""; Flags: uninsdeletevalue
-Root: HKCU; Subkey: "Software\Classes\.bat\OpenWithProgids"; ValueType: string; ValueName: "Notepad3.Tabbed.txt"; ValueData: ""; Flags: uninsdeletevalue
-Root: HKCU; Subkey: "Software\Classes\.ps1\OpenWithProgids"; ValueType: string; ValueName: "Notepad3.Tabbed.txt"; ValueData: ""; Flags: uninsdeletevalue
-Root: HKCU; Subkey: "Software\Classes\.cpp\OpenWithProgids"; ValueType: string; ValueName: "Notepad3.Tabbed.txt"; ValueData: ""; Flags: uninsdeletevalue
-Root: HKCU; Subkey: "Software\Classes\.py\OpenWithProgids"; ValueType: string; ValueName: "Notepad3.Tabbed.txt"; ValueData: ""; Flags: uninsdeletevalue
+; NOTE: executable/script types (.bat, .cmd, .ps1, .py) are intentionally NOT
+; registered here — doing so makes Explorer treat them as text documents
+; instead of running them.
 
 [Run]
 Filename: "{app}\Notepad3.exe"; Description: "Launch Notepad3 (Tabbed Edition)"; Flags: nowait postinstall skipifsilent
+
+; Remove script-type registrations written by older builds (they broke execution).
+Root: HKCU; Subkey: "Software\Classes\.bat\OpenWithProgids"; ValueType: none; ValueName: "Notepad3.Tabbed.txt"; Flags: deletevalue
+Root: HKCU; Subkey: "Software\Classes\.ps1\OpenWithProgids"; ValueType: none; ValueName: "Notepad3.Tabbed.txt"; Flags: deletevalue
+Root: HKCU; Subkey: "Software\Classes\.py\OpenWithProgids"; ValueType: none; ValueName: "Notepad3.Tabbed.txt"; Flags: deletevalue
+Root: HKCU; Subkey: "Software\Classes\.cpp\OpenWithProgids"; ValueType: none; ValueName: "Notepad3.Tabbed.txt"; Flags: deletevalue
 
 [UninstallDelete]
 Type: filesandordirs; Name: "{app}\lng"
