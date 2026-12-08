@@ -99,6 +99,9 @@ END
 
 STRINGTABLE
 BEGIN
+    IDS_MUI_TAB_CTX_CLOSE_OTHERS "Más lapok bezárása"
+    IDS_MUI_TAB_CTX_CLOSE_ALL "Összes lap bezárása"
+    IDS_MUI_TAB_CTX_SPLIT "Áthelyezés új ablakba"
     IDS_MUI_APPTITLE_ELEVATED "%s : Adminisztrátor"
     IDS_MUI_APPTITLE_PASTEBOARD "%s : PASTEBOARD"
     IDS_MUI_UNTITLED        "Névtelen"

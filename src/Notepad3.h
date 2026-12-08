@@ -25,6 +25,7 @@
 #define ONLINE_HELP_WEBSITE L"https://rizonesoft.com/documents/notepad3"
 
 //==== Data Type for WM_COPYDATA ==============================================
+#define ID_AUTOSCROLLTIMER  (0xA004)
 #define DATA_NOTEPAD3_PARAMS 0xFB10
 typedef struct np3params {
     int                 flagFileSpecified;
@@ -54,6 +55,9 @@ np3params, *LPnp3params;
 #define IDC_REUSELOCK    (0xFB06)
 #define IDC_MARGIN       (0xFB07)
 #define IDC_NCAREA       (0xFB08)
+#define IDC_TABSTRIP     (0xFB09)
+#define IDC_TABBTN_NEW   (0xFB0A)
+#define IDC_TABROW_FILL  (0xFB0C)
 
 
 

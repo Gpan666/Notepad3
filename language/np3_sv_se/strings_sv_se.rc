@@ -99,6 +99,9 @@ END
 
 STRINGTABLE
 BEGIN
+    IDS_MUI_TAB_CTX_CLOSE_OTHERS "Stäng andra flikar"
+    IDS_MUI_TAB_CTX_CLOSE_ALL "Stäng alla flikar"
+    IDS_MUI_TAB_CTX_SPLIT "Flytta till nytt fönster"
     IDS_MUI_APPTITLE_ELEVATED "%s : utökade privilegier"
     IDS_MUI_APPTITLE_PASTEBOARD "%s : URKLIPP"
     IDS_MUI_UNTITLED        "Namnlös"

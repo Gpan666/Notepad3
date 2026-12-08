@@ -99,6 +99,9 @@ END
 
 STRINGTABLE
 BEGIN
+    IDS_MUI_TAB_CTX_CLOSE_OTHERS "अन्य टैब बंद करें"
+    IDS_MUI_TAB_CTX_CLOSE_ALL "सभी टैब बंद करें"
+    IDS_MUI_TAB_CTX_SPLIT "नई विंडो में ले जाएं"
     IDS_MUI_APPTITLE_ELEVATED "%s : व्यवस्थापक रूप में"
     IDS_MUI_APPTITLE_PASTEBOARD "%s : PASTEBOARD"
     IDS_MUI_UNTITLED        "अनामांकित"

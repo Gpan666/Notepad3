@@ -99,6 +99,9 @@ END
 
 STRINGTABLE
 BEGIN
+    IDS_MUI_TAB_CTX_CLOSE_OTHERS "Tutup Tab lain"
+    IDS_MUI_TAB_CTX_CLOSE_ALL "Tutup semua Tab"
+    IDS_MUI_TAB_CTX_SPLIT "Pindah ke jendela baru"
     IDS_MUI_APPTITLE_ELEVATED "%s : Prioritas"
     IDS_MUI_APPTITLE_PASTEBOARD "%s : PASTEBOARD"
     IDS_MUI_UNTITLED        "Tidak Berjudul"

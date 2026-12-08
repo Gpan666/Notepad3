@@ -99,6 +99,9 @@ END
 
 STRINGTABLE
 BEGIN
+    IDS_MUI_TAB_CTX_CLOSE_OTHERS "Maak ander bladsye toe"
+    IDS_MUI_TAB_CTX_CLOSE_ALL "Maak alle bladsye toe"
+    IDS_MUI_TAB_CTX_SPLIT "Skuif na nuwe venster"
     IDS_MUI_APPTITLE_ELEVATED "%s : Verhoogde"
     IDS_MUI_APPTITLE_PASTEBOARD "%s : PASTEBOARD"
     IDS_MUI_UNTITLED        "Ongetiteld"

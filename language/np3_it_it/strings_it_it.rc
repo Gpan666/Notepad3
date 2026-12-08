@@ -99,6 +99,9 @@ END
 
 STRINGTABLE
 BEGIN
+    IDS_MUI_TAB_CTX_CLOSE_OTHERS "Chiudi altre schede"
+    IDS_MUI_TAB_CTX_CLOSE_ALL "Chiudi tutte le schede"
+    IDS_MUI_TAB_CTX_SPLIT "Sposta in nuova finestra"
     IDS_MUI_APPTITLE_ELEVATED "%s : amministratore"
     IDS_MUI_APPTITLE_PASTEBOARD "%s: CARTONE"
     IDS_MUI_UNTITLED        "Senza titolo"

@@ -99,6 +99,9 @@ END
 
 STRINGTABLE
 BEGIN
+    IDS_MUI_TAB_CTX_CLOSE_OTHERS "Fechar outras guias"
+    IDS_MUI_TAB_CTX_CLOSE_ALL "Fechar todas as guias"
+    IDS_MUI_TAB_CTX_SPLIT "Mover para nova janela"
     IDS_MUI_APPTITLE_ELEVATED "%s : Elevado"
     IDS_MUI_APPTITLE_PASTEBOARD "%s : PASTEBOARD"
     IDS_MUI_UNTITLED        "Sem Título"

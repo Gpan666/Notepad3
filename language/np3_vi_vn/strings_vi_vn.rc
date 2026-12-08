@@ -99,6 +99,9 @@ END
 
 STRINGTABLE
 BEGIN
+    IDS_MUI_TAB_CTX_CLOSE_OTHERS "Đóng các thẻ khác"
+    IDS_MUI_TAB_CTX_CLOSE_ALL "Đóng tất cả thẻ"
+    IDS_MUI_TAB_CTX_SPLIT "Chuyển sang cửa sổ mới"
     IDS_MUI_APPTITLE_ELEVATED "%s : Quyền nâng cao"
     IDS_MUI_APPTITLE_PASTEBOARD "%s : PASTEBOARD"
     IDS_MUI_UNTITLED        "Không có tiêu đề"

@@ -99,6 +99,9 @@ END
 
 STRINGTABLE
 BEGIN
+    IDS_MUI_TAB_CTX_CLOSE_OTHERS "Diğer sekmeleri kapat"
+    IDS_MUI_TAB_CTX_CLOSE_ALL "Tüm sekmeleri kapat"
+    IDS_MUI_TAB_CTX_SPLIT "Yeni pencereye taşı"
     IDS_MUI_APPTITLE_ELEVATED "%s : Yönetici"
     IDS_MUI_APPTITLE_PASTEBOARD "%s : PASTEBOARD"
     IDS_MUI_UNTITLED        "Başlıksız"

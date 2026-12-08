@@ -99,6 +99,9 @@ END
 
 STRINGTABLE
 BEGIN
+    IDS_MUI_TAB_CTX_CLOSE_OTHERS "Andere Tabs schließen"
+    IDS_MUI_TAB_CTX_CLOSE_ALL "Alle Tabs schließen"
+    IDS_MUI_TAB_CTX_SPLIT "In neues Fenster verschieben"
     IDS_MUI_APPTITLE_ELEVATED    "%s : Erhöhte Rechte"
     IDS_MUI_APPTITLE_PASTEBOARD  "%s : PASTEBOARD"
     IDS_MUI_UNTITLED             "Kein Titel"

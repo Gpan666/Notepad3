@@ -45,6 +45,7 @@
 #include "VersionEx.h"
 #include "MuiLanguage.h"
 #include "Notepad3.h"
+#include "TabDoc.h"
 #include "Config/Config.h"
 #include "DarkMode/DarkMode.h"
 #include "StyleLexers/EditLexer.h"

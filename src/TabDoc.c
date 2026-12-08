@@ -1158,7 +1158,7 @@ bool TabDoc_SplitTabToNewWindow(HWND hwndMain, int tabIdx)
     }
 
     SaveAllSettings(false);
-    DialogNewWindow(hwndMain, false, Paths.CurrentFile, NULL, true);
+    DialogNewWindow(hwndMain, false, Paths.CurrentFile, NULL);
 
     // After the new window is launched, replace the current tab's content
     // with a fresh empty document. We do this inline (not via PostMessage) because
