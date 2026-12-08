@@ -22,7 +22,6 @@ SolidCompression=yes
 OutputDir=InstallerOutput
 OutputBaseFilename=Notepad3-Tabs-x64-setup-{#AppVer}
 ArchitecturesInstallIn64BitMode=x64
-LicenseFile=LICENSE.txt
 DisableProgramGroupPage=yes
 PrivilegesRequired=lowest
 PrivilegesRequiredOverridesAllowed=dialog commandline
@@ -45,9 +44,6 @@ Source: "TABS.md"; DestDir: "{app}"; Flags: ignoreversion
 [Icons]
 Name: "{group}\Notepad3 (Tabbed Edition)"; Filename: "{app}\Notepad3.exe"
 Name: "{autodesktop}\Notepad3 (Tabbed Edition)"; Filename: "{app}\Notepad3.exe"; Tasks: desktopicon
-
-[Registry]
-Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: none
 
 [Run]
 Filename: "{app}\Notepad3.exe"; Description: "Launch Notepad3 (Tabbed Edition)"; Flags: nowait postinstall skipifsilent
