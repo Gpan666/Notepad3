@@ -1512,8 +1512,10 @@ int WINAPI wWinMain(_In_ HINSTANCE hInstance, _In_opt_ HINSTANCE hPrevInstance, 
     if (RelaunchMultiInst()) {
         return FALSE;
     }
+    // Tabbed edition: single main window, never hand the file to another instance.
     // Try to activate another window
-    if (ActivatePrevInst(!bIsAutoLoadMostRecent)) {
+    bool const bTabbedSingleWindow = true;
+    if (!bTabbedSingleWindow && ActivatePrevInst(!bIsAutoLoadMostRecent)) {
         if (!bIsAutoLoadMostRecent) {
             return FALSE;
         }
@@ -12697,7 +12699,8 @@ bool FileLoad(const HPATHL hfile_pth, const FileLoadFlags fLoadFlags, const DocP
     }
     // Tabbed edition: single main window, never forward the file to another
     // process/window. All documents live as tabs in this window.
-    if (false && !bReloadFile && Flags.bSingleFileInstance) {
+    bool const bTabbedSingleWindowLoad = true;
+    if (!bTabbedSingleWindowLoad && !bReloadFile && Flags.bSingleFileInstance) {
 
         HWND hwnd = NULL;
         if (FindOtherInstance(&hwnd, hopen_file)) {
@@ -13414,8 +13417,6 @@ bool ActivatePrevInst(const bool bSetForground)
     HWND           hwnd = NULL;
     COPYDATASTRUCT cds = { 0 };
 
-    // Tabbed edition: always open in this window; never activate another instance.
-    return false;
     if ((!Flags.bReuseWindow && !Flags.bSingleFileInstance) || s_flagStartAsTrayIcon || s_flagNewFromClipboard || s_flagPasteBoard) {
         return false;
     }
