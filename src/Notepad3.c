@@ -405,7 +405,6 @@ void EnableDocChangeNotification(const int evm)
         EditUpdateVisibleIndicators();
         UpdateStatusbar(false);
     }
-    Path_Release(hpSessionIni);
 }
 
 
