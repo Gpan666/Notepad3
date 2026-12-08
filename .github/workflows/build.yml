@@ -15,7 +15,7 @@ name: Build
 #  -> Branch protection rules -> Require status checks to pass before merging.)
 on:
   push:
-    branches: [master]
+    branches: [master, tabs]
     paths-ignore:
       - '**/*.md'
       - 'readme/**'
