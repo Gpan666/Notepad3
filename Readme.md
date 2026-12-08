@@ -1,13 +1,37 @@
-# Notepad3
+# Notepad3 (Tabbed Edition)
 
-**A fast, lightweight, Scintilla-based text editor for Windows**
+**A fast, lightweight, Scintilla-based text editor for Windows — with multi-tab editing**
 
 [![License](https://img.shields.io/badge/License-BSD%203--Clause-blue.svg?style=flat-square)](https://opensource.org/licenses/BSD-3-Clause)
-[![CI](https://img.shields.io/github/actions/workflow/status/rizonesoft/Notepad3/build.yml?style=flat-square&label=CI)](https://github.com/rizonesoft/Notepad3/actions/workflows/build.yml)
-[![Release](https://img.shields.io/github/v/release/rizonesoft/Notepad3?style=flat-square&label=Release&color=0e7490)](https://rizonesoft.com/downloads/notepad3/)
-[![Nightly](https://img.shields.io/github/v/release/rizonesoft/Notepad3?include_prereleases&style=flat-square&label=Nightly&color=6e40c9)](https://github.com/rizonesoft/Notepad3/releases)
+[![CI](https://img.shields.io/github/actions/workflow/status/Gpan666/Notepad3/build.yml?style=flat-square&label=CI&branch=tabs)](https://github.com/Gpan666/Notepad3/actions/workflows/build.yml)
+[![Release](https://img.shields.io/github/v/release/Gpan666/Notepad3?style=flat-square&label=Release&color=0e7490)](https://github.com/Gpan666/Notepad3/releases/tag/tabs-latest)
 
-[Website](https://rizonesoft.com/downloads/notepad3/) · [Downloads](https://github.com/rizonesoft/Notepad3/releases) · [Documentation](https://rizonesoft.com/documents/notepad3/) · [FAQ](readme/faq/FAQ.md) · [Changelog](https://rizonesoft.com/downloads/notepad3/update) · [Sponsor](https://github.com/sponsors/rizonesoft)
+[Downloads](https://github.com/Gpan666/Notepad3/releases/tag/tabs-latest) · [Upstream](https://github.com/rizonesoft/Notepad3) · [Documentation](https://rizonesoft.com/documents/notepad3/) · [FAQ](readme/faq/FAQ.md)
+
+---
+
+## 本版本修改（Tabbed Edition / 标签栏版）
+
+本仓库是 [Notepad3 上游](https://github.com/rizonesoft/Notepad3) 最新 master 的一个分支（`tabs`），在**完整保留上游全部功能**（grepWin、TinyExpr++、拖放、编码检测等）的基础上，增加了多标签页编辑。标签栏的实现参考了 [Notepad--](https://github.com/cxasm/notepad--) 的交互方式。
+
+主要改动：
+
+- **多标签页编辑**：在标签栏中同时打开多个文档，点击标签切换；支持右键菜单（关闭当前 / 关闭其他 / 关闭全部 / 移到新窗口）。
+- **单窗口**：从资源管理器或命令行打开多个文件时，全部作为标签进入同一个窗口，不再弹出多个窗口。
+- **会话历史**：退出时把打开的文档列表保存到 `%APPDATA%\Notepad3\session.ini`，下次启动自动恢复上次未手动关闭的标签。
+- **标签标题字体**：使用 Notepad3 自身的界面字体（与菜单/对话框一致），而非固定字体。
+- **可设为默认应用**：安装程序注册了 App Paths、ProgID 与常见文本类型的 OpenWithProgids，安装后可在 Windows「选择应用」中选中 Notepad3 并设为默认。
+- **「新建」也开标签**：`Ctrl+N` 新建空文档同样会保留已有标签。
+- **CI 自动发布**：`tabs` 分支每次 push 都会由 GitHub Actions 重新编译，并把安装包自动更新到 [Releases](https://github.com/Gpan666/Notepad3/releases/tag/tabs-latest)。
+
+下载安装包：[Notepad3 Tabbed Edition (latest)](https://github.com/Gpan666/Notepad3/releases/tag/tabs-latest)。
+
+<details>
+<summary>English summary</summary>
+
+This fork adds multi-tab editing to the latest upstream Notepad3, following the interaction model of [Notepad--](https://github.com/cxasm/notepad--). Files open as tabs in a single window, the tab session is restored on startup, tab titles use Notepad3's own UI font, and the installer registers Notepad3 as a chooseable default app. All upstream features are preserved. The `tabs` branch is built and published to Releases automatically by GitHub Actions.
+
+</details>
 
 ---
 
