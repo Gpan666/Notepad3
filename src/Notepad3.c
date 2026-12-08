@@ -12695,7 +12695,9 @@ bool FileLoad(const HPATHL hfile_pth, const FileLoadFlags fLoadFlags, const DocP
         Path_Release(hopen_file);
         return false;
     }
-    if (!bReloadFile && Flags.bSingleFileInstance) {
+    // Tabbed edition: single main window, never forward the file to another
+    // process/window. All documents live as tabs in this window.
+    if (false && !bReloadFile && Flags.bSingleFileInstance) {
 
         HWND hwnd = NULL;
         if (FindOtherInstance(&hwnd, hopen_file)) {
@@ -13412,6 +13414,8 @@ bool ActivatePrevInst(const bool bSetForground)
     HWND           hwnd = NULL;
     COPYDATASTRUCT cds = { 0 };
 
+    // Tabbed edition: always open in this window; never activate another instance.
+    return false;
     if ((!Flags.bReuseWindow && !Flags.bSingleFileInstance) || s_flagStartAsTrayIcon || s_flagNewFromClipboard || s_flagPasteBoard) {
         return false;
     }
