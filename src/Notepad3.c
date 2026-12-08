@@ -358,6 +358,7 @@ static void _DelayUpdateVisibleIndicators(const LONG64 delay);
 static void _PruneOldDropSnapshots(DWORD maxAgeSecs);
 static bool _IsDropSnapshotPath(const HPATHL hpth);
 static void _RegisterDropSnapshot(const HPATHL hpth);
+static bool Tabbed_TryStartupForwardToRunningInstance(void);
 static void _CleanupDropSnapshots(bool dropAll);
 static void _MRU_UpdateSession(void);
 static bool Notepad3_RestoreSessionTabs(HWND hwnd);
@@ -1508,14 +1509,18 @@ int WINAPI wWinMain(_In_ HINSTANCE hInstance, _In_opt_ HINSTANCE hPrevInstance, 
         return FALSE;
     }
 
-    // Try to run multiple instances
-    if (RelaunchMultiInst()) {
+    // Tabbed edition: never split multiple files into separate processes;
+    // they are opened as tabs in this single window instead.
+    // (RelaunchMultiInst() disabled)
+    // Tabbed edition: forward all startup files to the running window so they
+    // open as tabs in that single window (never spawn multiple windows).
+    if (Tabbed_TryStartupForwardToRunningInstance()) {
+        _CleanUpResources(NULL, false);
         return FALSE;
     }
-    // Tabbed edition: single main window, never hand the file to another instance.
-    // Try to activate another window
-    bool const bTabbedSingleWindow = true;
-    if (!bTabbedSingleWindow && ActivatePrevInst(!bIsAutoLoadMostRecent)) {
+    // Tabbed edition: forward to the running instance, which opens the file as
+    // a new tab in its single main window (FileLoad handles the tab creation).
+    if (ActivatePrevInst(!bIsAutoLoadMostRecent)) {
         if (!bIsAutoLoadMostRecent) {
             return FALSE;
         }
@@ -12697,10 +12702,7 @@ bool FileLoad(const HPATHL hfile_pth, const FileLoadFlags fLoadFlags, const DocP
         Path_Release(hopen_file);
         return false;
     }
-    // Tabbed edition: single main window, never forward the file to another
-    // process/window. All documents live as tabs in this window.
-    bool const bTabbedSingleWindowLoad = true;
-    if (!bTabbedSingleWindowLoad && !bReloadFile && Flags.bSingleFileInstance) {
+    if (!bReloadFile && Flags.bSingleFileInstance) {
 
         HWND hwnd = NULL;
         if (FindOtherInstance(&hwnd, hopen_file)) {
@@ -13411,6 +13413,366 @@ int CountRunningInstances() {
 *
 *
 ******************************************************************************/
+
+static bool _Tabbed_SendCopyDataOneFile(HWND hwndTarget, LPCWSTR wchPath)
+{
+    if (!hwndTarget || !IsWindow(hwndTarget) || StrIsEmpty(wchPath)) {
+        return false;
+    }
+    HPATHL hpth = Path_Allocate(wchPath);
+    if (!hpth) {
+        return false;
+    }
+    Path_NormalizeEx(hpth, Paths.WorkingDirectory, true, Flags.bSearchPathIfRelative);
+
+    size_t cb = sizeof(np3params);
+    cb += (Path_GetLength(hpth) + 1) * sizeof(WCHAR);
+
+    if (s_lpSchemeArg) {
+        cb += (StringCchLen(s_lpSchemeArg, 0) + 1) * sizeof(WCHAR);
+    }
+    size_t const cchTitleExcerpt = StringCchLen(s_wchTitleExcerpt, COUNTOF(s_wchTitleExcerpt));
+    if (cchTitleExcerpt) {
+        cb += (cchTitleExcerpt + 1) * sizeof(WCHAR);
+    }
+    if (!IsFindPatternEmpty()) {
+        cb += ((LengthOfFindPattern() + 1) * sizeof(WCHAR));
+    }
+
+    LPnp3params params = AllocMem(cb, HEAP_ZERO_MEMORY);
+    if (!params) {
+        Path_Release(hpth);
+        return false;
+    }
+    params->flagFileSpecified = true;
+    StringCchCopyW(&params->wchData, Path_GetLength(hpth) + 1, Path_Get(hpth));
+    params->flagChangeNotify = s_flagChangeNotify;
+    params->flagQuietCreate = s_flagQuietCreate ? 1 : 0;
+    params->flagLexerSpecified = s_flagLexerSpecified ? 1 : 0;
+    if (s_flagLexerSpecified && s_lpSchemeArg) {
+        StringCchCopyW(StrEnd(&params->wchData, 0) + 1, StringCchLen(s_lpSchemeArg, 0) + 1, s_lpSchemeArg);
+        params->iInitialLexer = -1;
+    } else {
+        params->iInitialLexer = s_iInitialLexer;
+    }
+    params->flagJumpTo = s_flagJumpTo ? 1 : 0;
+    params->iInitialLine = s_iInitialLine;
+    params->iInitialColumn = s_iInitialColumn;
+
+    params->flagSetEncoding = s_flagSetEncoding;
+    params->flagSetEOLMode = s_flagSetEOLMode;
+
+    if (cchTitleExcerpt) {
+        StringCchCopyW(StrEnd(&params->wchData, 0) + 1, cchTitleExcerpt + 1, s_wchTitleExcerpt);
+        params->flagTitleExcerpt = 1;
+    } else {
+        params->flagTitleExcerpt = 0;
+    }
+
+    params->flagMatchText = g_flagMatchText;
+    if (!IsFindPatternEmpty()) {
+        StringCchCopyW(StrEnd(&params->wchData, 0) + 1, (LengthOfFindPattern() + 1), GetFindPattern());
+    }
+
+    COPYDATASTRUCT cds = { 0 };
+    cds.dwData = DATA_NOTEPAD3_PARAMS;
+    cds.cbData = (DWORD)SizeOfMem(params);
+    cds.lpData = params;
+
+    SendMessage(hwndTarget, WM_COPYDATA, (WPARAM)NULL, (LPARAM)&cds);
+    FreeMem(params);
+    Path_Release(hpth);
+    return true;
+}
+
+
+
+static bool Tabbed_TryStartupForwardToRunningInstance(void)
+{
+    if (s_flagStartAsTrayIcon || s_flagNewFromClipboard || s_flagPasteBoard) {
+        return false;
+    }
+    bool const haveFiles = Path_IsNotEmpty(s_pthArgFilePath) || (s_cFileList > 0);
+    if (!haveFiles) {
+        return false;
+    }
+
+    HWND hwndPrev = NULL;
+    if (!(!EnumWindows(_EnumWndProc, (LPARAM)&hwndPrev) && hwndPrev)) {
+        return false;
+    }
+    if (!IsWindowEnabled(hwndPrev)) {
+        // Window is busy with a modal dialog (e.g., CRLF consistency check).
+        // Forward the files via WM_COPYDATA anyway — the window's MsgCopyData handler
+        // will enqueue them in the deferred queue and process them when the dialog
+        // is dismissed. This ensures batch opens are not lost due to blocking dialogs.
+        if (Path_IsNotEmpty(s_pthArgFilePath)) {
+            (void)_Tabbed_SendCopyDataOneFile(hwndPrev, Path_Get(s_pthArgFilePath));
+        }
+        for (int fi = 0; fi < s_cFileList; ++fi) {
+            if (!s_lpFileList[fi]) {
+                continue;
+            }
+            if (Path_IsNotEmpty(s_pthArgFilePath)) {
+                HPATHL hCmp = Path_Allocate(s_lpFileList[fi]);
+                if (hCmp) {
+                    Path_NormalizeEx(hCmp, Paths.WorkingDirectory, true, Flags.bSearchPathIfRelative);
+                    if (Path_StrgComparePath(hCmp, s_pthArgFilePath, Paths.WorkingDirectory, true) == 0) {
+                        Path_Release(hCmp);
+                        continue;
+                    }
+                    Path_Release(hCmp);
+                }
+            }
+            (void)_Tabbed_SendCopyDataOneFile(hwndPrev, s_lpFileList[fi]);
+        }
+        // Activate the blocked window so the user can see the progress
+        if (IsIconic(hwndPrev)) {
+            ShowWindowAsync(hwndPrev, SW_RESTORE);
+        }
+        SetForegroundWindow(hwndPrev);
+        // Clean up and report "handled" — the deferred queue processes the files
+        for (int j = 0; j < s_cFileList; ++j) {
+            if (s_lpFileList[j]) {
+                LocalFree(s_lpFileList[j]);
+                s_lpFileList[j] = NULL;
+            }
+        }
+        s_cFileList = 0;
+        Path_Empty(s_pthArgFilePath, false);
+        return true;
+    }
+
+    if (IsIconic(hwndPrev)) {
+        ShowWindowAsync(hwndPrev, SW_RESTORE);
+    }
+    if (!IsWindowVisible(hwndPrev)) {
+        SendMessage(hwndPrev, WM_TRAYMESSAGE, 0, WM_LBUTTONDBLCLK);
+        SendMessage(hwndPrev, WM_TRAYMESSAGE, 0, WM_LBUTTONUP);
+    }
+    SetForegroundWindow(hwndPrev);
+
+    if (Path_IsNotEmpty(s_pthArgFilePath)) {
+        (void)_Tabbed_SendCopyDataOneFile(hwndPrev, Path_Get(s_pthArgFilePath));
+    }
+    for (int fi = 0; fi < s_cFileList; ++fi) {
+        if (!s_lpFileList[fi]) {
+            continue;
+        }
+        if (Path_IsNotEmpty(s_pthArgFilePath)) {
+            HPATHL hCmp = Path_Allocate(s_lpFileList[fi]);
+            if (hCmp) {
+                Path_NormalizeEx(hCmp, Paths.WorkingDirectory, true, Flags.bSearchPathIfRelative);
+                if (Path_StrgComparePath(hCmp, s_pthArgFilePath, Paths.WorkingDirectory, true) == 0) {
+                    Path_Release(hCmp);
+                    continue;
+                }
+                Path_Release(hCmp);
+            }
+        }
+        (void)_Tabbed_SendCopyDataOneFile(hwndPrev, s_lpFileList[fi]);
+    }
+
+    for (int j = 0; j < s_cFileList; ++j) {
+        if (s_lpFileList[j]) {
+            LocalFree(s_lpFileList[j]);
+            s_lpFileList[j] = NULL;
+        }
+    }
+    s_cFileList = 0;
+    Path_Empty(s_pthArgFilePath, false);
+    return true;
+}
+
+
+/******************************************************************************
+*
+* ActivatePrevInst()
+*
+* Tries to find and activate an already open Notepad3 Window
+*
+*
+******************************************************************************/
+
+bool ActivatePrevInst(const bool bSetForground)
+{
+    HWND           hwnd = NULL;
+    COPYDATASTRUCT cds = { 0 };
+
+    if ((!Flags.bReuseWindow && !Flags.bSingleFileInstance) || s_flagStartAsTrayIcon || s_flagNewFromClipboard || s_flagPasteBoard) {
+        return false;
+    }
+
+    if (Flags.bSingleFileInstance && Path_IsNotEmpty(s_pthArgFilePath)) {
+
+        Path_NormalizeEx(s_pthArgFilePath, Paths.WorkingDirectory, true, Flags.bSearchPathIfRelative);
+
+        if (FindOtherInstance(&hwnd, s_pthArgFilePath)) {
+
+            // Enabled
+            if (IsWindowEnabled(hwnd)) {
+
+                // Make sure the previous window won't pop up a change notification message
+                //SendMessage(hwnd,WM_CHANGENOTIFYCLEAR,0,0);
+
+                if (IsIconic(hwnd)) {
+                    ShowWindowAsync(hwnd, SW_RESTORE);
+                }
+                if (!IsWindowVisible(hwnd)) {
+                    SendMessage(hwnd,WM_TRAYMESSAGE,0,WM_LBUTTONDBLCLK);
+                    SendMessage(hwnd,WM_TRAYMESSAGE,0,WM_LBUTTONUP);
+                }
+                if (bSetForground) {
+                    SetForegroundWindow(hwnd);
+                }
+                size_t cb = sizeof(np3params);
+                if (s_lpSchemeArg) {
+                    cb += ((StringCchLen(s_lpSchemeArg, 0) + 1) * sizeof(WCHAR));
+                }
+
+                if (!IsFindPatternEmpty()) {
+                    cb += ((LengthOfFindPattern() + 1) * sizeof(WCHAR));
+                }
+                LPnp3params params = AllocMem(cb, HEAP_ZERO_MEMORY);
+                params->flagFileSpecified = false;
+                params->flagChangeNotify = FWM_DONT_CARE; //(!)
+                params->flagQuietCreate = false;
+                params->flagLexerSpecified = s_flagLexerSpecified ? 1 : 0;
+                if (s_flagLexerSpecified && s_lpSchemeArg) {
+                    StringCchCopyW(StrEnd(&params->wchData,0)+1,(StringCchLen(s_lpSchemeArg,0)+1),s_lpSchemeArg);
+                    params->iInitialLexer = -1;
+                } else {
+                    params->iInitialLexer = s_iInitialLexer;
+                }
+                params->flagJumpTo = s_flagJumpTo ? 1 : 0;
+                params->iInitialLine = s_iInitialLine;
+                params->iInitialColumn = s_iInitialColumn;
+
+                params->flagSetEncoding = s_flagSetEncoding;
+                params->flagSetEOLMode = s_flagSetEOLMode;
+                params->flagTitleExcerpt = 0;
+
+                params->flagMatchText = g_flagMatchText;
+                if (!IsFindPatternEmpty()) {
+                    StringCchCopyW(StrEnd(&params->wchData, 0) + 1, (LengthOfFindPattern() + 1), GetFindPattern());
+                }
+
+                cds.dwData = DATA_NOTEPAD3_PARAMS;
+                cds.cbData = (DWORD)SizeOfMem(params);
+                cds.lpData = params;
+
+                SendMessage(hwnd,WM_COPYDATA,(WPARAM)NULL,(LPARAM)&cds);
+                FreeMem(params);
+                params = NULL;
+
+                return true;
+            }
+            // IsWindowEnabled()
+            if (IsYesOkay(InfoBoxLng(MB_YESNO | MB_ICONWARNING, NULL, IDS_MUI_ERR_PREVWINDISABLED))) {
+                return false;
+            }
+            return true;
+        }
+    }
+
+    // With tabs, "single file instance" still needs cross-process delivery of *new* paths
+    // to the running main window; that used to require ReuseWindow=true only.
+    if (!(Flags.bReuseWindow || Flags.bSingleFileInstance)) {
+        return false;
+    }
+
+    hwnd = NULL;
+    if (!EnumWindows(_EnumWndProc, (LPARAM)&hwnd) && (hwnd != NULL)) {
+        // Enabled
+        if (hwnd && IsWindowEnabled(hwnd)) {
+
+            // Make sure the previous window won't pop up a change notification message
+            //SendMessage(hwnd,WM_CHANGENOTIFYCLEAR,0,0);
+
+            if (IsIconic(hwnd)) {
+                ShowWindowAsync(hwnd, SW_RESTORE);
+            }
+            if (!IsWindowVisible(hwnd)) {
+                SendMessage(hwnd,WM_TRAYMESSAGE,0,WM_LBUTTONDBLCLK);
+                SendMessage(hwnd,WM_TRAYMESSAGE,0,WM_LBUTTONUP);
+            }
+            // always set foreground (ignoring: bSetForground here)
+            SetForegroundWindow(hwnd);
+
+            if (Path_IsNotEmpty(s_pthArgFilePath))
+            {
+                size_t cb = sizeof(np3params);
+                cb += (Path_GetLength(s_pthArgFilePath) + 1) * sizeof(WCHAR);
+
+                if (s_lpSchemeArg) {
+                    cb += (StringCchLen(s_lpSchemeArg, 0) + 1) * sizeof(WCHAR);
+                }
+                size_t cchTitleExcerpt = StringCchLen(s_wchTitleExcerpt,COUNTOF(s_wchTitleExcerpt));
+                if (cchTitleExcerpt) {
+                    cb += (cchTitleExcerpt + 1) * sizeof(WCHAR);
+                }
+                if (!IsFindPatternEmpty()) {
+                    cb += ((LengthOfFindPattern() + 1) * sizeof(WCHAR));
+                }
+
+                LPnp3params params = AllocMem(cb, HEAP_ZERO_MEMORY);
+                params->flagFileSpecified = true;
+                StringCchCopyW(&params->wchData, Path_GetLength(s_pthArgFilePath) + 1, Path_Get(s_pthArgFilePath));
+                params->flagChangeNotify = s_flagChangeNotify;
+                params->flagQuietCreate = s_flagQuietCreate ? 1 : 0;
+                params->flagLexerSpecified = s_flagLexerSpecified ? 1 : 0;
+                if (s_flagLexerSpecified && s_lpSchemeArg) {
+                    StringCchCopyW(StrEnd(&params->wchData,0)+1, StringCchLen(s_lpSchemeArg,0)+1,s_lpSchemeArg);
+                    params->iInitialLexer = -1;
+                } else {
+                    params->iInitialLexer = s_iInitialLexer;
+                }
+                params->flagJumpTo = s_flagJumpTo ? 1 : 0;
+                params->iInitialLine = s_iInitialLine;
+                params->iInitialColumn = s_iInitialColumn;
+
+                params->flagSetEncoding = s_flagSetEncoding;
+                params->flagSetEOLMode = s_flagSetEOLMode;
+
+                if (cchTitleExcerpt) {
+                    StringCchCopyW(StrEnd(&params->wchData,0)+1,cchTitleExcerpt+1,s_wchTitleExcerpt);
+                    params->flagTitleExcerpt = 1;
+                } else {
+                    params->flagTitleExcerpt = 0;
+                }
+
+                params->flagMatchText = g_flagMatchText;
+                if (!IsFindPatternEmpty()) {
+                    StringCchCopyW(StrEnd(&params->wchData, 0) + 1, (LengthOfFindPattern() + 1), GetFindPattern());
+                }
+
+                cds.dwData = DATA_NOTEPAD3_PARAMS;
+                cds.cbData = (DWORD)SizeOfMem(params);
+                cds.lpData = params;
+
+                SendMessage(hwnd,WM_COPYDATA,(WPARAM)NULL,(LPARAM)&cds);
+                FreeMem(params);
+                params = NULL;
+
+                if (s_cFileList > 1) {
+                    for (int fi = 1; fi < s_cFileList; ++fi) {
+                        if (s_lpFileList[fi]) {
+                            (void)_Tabbed_SendCopyDataOneFile(hwnd, s_lpFileList[fi]);
+                        }
+                    }
+                }
+
+                Path_Empty(s_pthArgFilePath, false);
+            }
+            return true;
+        }
+        // IsWindowEnabled()
+        return !IsYesOkay(InfoBoxLng(MB_YESNO | MB_ICONWARNING, NULL, IDS_MUI_ERR_PREVWINDISABLED));
+    }
+    return false;
+}
+
+
 
 bool ActivatePrevInst(const bool bSetForground)
 {
