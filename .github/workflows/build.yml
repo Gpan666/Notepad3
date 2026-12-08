@@ -152,6 +152,24 @@ jobs:
           call TestFileVersion.cmd || exit /b 1
           call TestAhkNotepad3.cmd
 
+      - name: Build installer (x64)
+        if: matrix.platform == 'x64'
+        shell: pwsh
+        run: |
+          choco install innosetup --no-progress -y
+          $iscc = "C:\Program Files (x86)\Inno Setup 6\ISCC.exe"
+          & $iscc "Build\Notepad3-Tabs.iss" /Qp
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Get-ChildItem "InstallerOutput\*.exe" | ForEach-Object { $_.FullName }
+
+      - name: Upload installer
+        if: matrix.platform == 'x64'
+        uses: actions/upload-artifact@v7
+        with:
+          name: Notepad3-Tabs-Setup-x64
+          path: InstallerOutput/*.exe
+          retention-days: 30
+
       - name: Upload artifacts
         uses: actions/upload-artifact@v7
         with:
