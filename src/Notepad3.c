@@ -363,6 +363,7 @@ static void _CleanupDropSnapshots(bool dropAll);
 static void _MRU_UpdateSession(void);
 static bool Notepad3_RestoreSessionTabs(HWND hwnd);
 static void Notepad3_SaveSessionTabs(void);
+
 static void Notepad3_SetStartupBulkRedraw(HWND hwndMain, BOOL fRedraw);
 typedef struct _topmost_wnd_t {
     LPCWSTR pszAppID;
@@ -404,6 +405,7 @@ void EnableDocChangeNotification(const int evm)
         EditUpdateVisibleIndicators();
         UpdateStatusbar(false);
     }
+    Path_Release(hpSessionIni);
 }
 
 
@@ -3182,13 +3184,35 @@ static bool _EvalTinyExpr(bool qmark)
 
 //=============================================================================
 //
+
+//=============================================================================
+//
+//  TabbedSessionIni() - session file in user-writable %APPDATA%\Notepad3
+//  (the main INI may be under Program Files and not writable).
+//
+static HPATHL TabbedSessionIni(void)
+{
+    WCHAR wchAppData[MAX_PATH_EXPLICIT] = { L'\0' };
+    DWORD const cch = GetEnvironmentVariableW(L"APPDATA", wchAppData, COUNTOF(wchAppData));
+    if (cch == 0 || cch >= COUNTOF(wchAppData)) {
+        return NULL;
+    }
+    WCHAR wchDir[MAX_PATH_EXPLICIT] = { L'\0' };
+    StringCchPrintfW(wchDir, COUNTOF(wchDir), L"%s\\Notepad3", wchAppData);
+    CreateDirectoryW(wchDir, NULL);
+    WCHAR wchIni[MAX_PATH_EXPLICIT] = { L'\0' };
+    StringCchPrintfW(wchIni, COUNTOF(wchIni), L"%s\\session.ini", wchDir);
+    return Path_Allocate(wchIni);
+}
+
 //  Notepad3_SaveSessionTabs()
 //
-//  Minimal session restore: persist open file paths (not untitled buffers).
+//  Persist open file paths to a user-writable session.ini (Notepad-- style).
 //
 static void Notepad3_SaveSessionTabs(void)
 {
-    if (!Globals.bCanSaveIniFile || Path_IsEmpty(Paths.IniFile)) {
+    HPATHL const hpSessionIni = TabbedSessionIni();
+    if (!hpSessionIni) {
         return;
     }
     int const tabCount = TabDoc_GetTabCount();
@@ -3198,18 +3222,19 @@ static void Notepad3_SaveSessionTabs(void)
             ++fileCount;
         }
     }
-    IniFileSetLong(Paths.IniFile, L"Session", L"Count", fileCount);
+    IniFileSetLong(hpSessionIni, L"Session", L"Count", fileCount);
     int outIdx = 0;
     for (int i = 0; i < tabCount; ++i) {
         LPCWSTR const p = TabDoc_GetTabPath(i);
         if (StrIsNotEmpty(p)) {
             WCHAR key[32] = { L'\0' };
             StringCchPrintfW(key, COUNTOF(key), L"File%i", outIdx);
-            IniFileSetString(Paths.IniFile, L"Session", key, p);
+            IniFileSetString(hpSessionIni, L"Session", key, p);
             ++outIdx;
         }
     }
-    IniFileSetString(Paths.IniFile, L"Session", L"Active", Path_Get(Paths.CurrentFile));
+    IniFileSetString(hpSessionIni, L"Session", L"Active", Path_Get(Paths.CurrentFile));
+    Path_Release(hpSessionIni);
 }
 
 //=============================================================================
@@ -3239,15 +3264,17 @@ static void Notepad3_SetStartupBulkRedraw(HWND hwndMain, BOOL fRedraw)
 //
 static bool Notepad3_RestoreSessionTabs(HWND hwnd)
 {
-    if (Path_IsEmpty(Paths.IniFile)) {
+    HPATHL const hpSessionIni = TabbedSessionIni();
+    if (!hpSessionIni || !Path_IsExistingFile(hpSessionIni)) {
+        if (hpSessionIni) Path_Release(hpSessionIni);
         return false;
     }
-    long const count = IniFileGetLong(Paths.IniFile, L"Session", L"Count", 0);
+    long const count = IniFileGetLong(hpSessionIni, L"Session", L"Count", 0);
     if (count <= 0) {
         return false;
     }
     WCHAR wchActive[MAX_PATH_EXPLICIT] = { L'\0' };
-    IniFileGetString(Paths.IniFile, L"Session", L"Active", L"", wchActive, COUNTOF(wchActive));
+    IniFileGetString(hpSessionIni, L"Session", L"Active", L"", wchActive, COUNTOF(wchActive));
 
     Notepad3_SetStartupBulkRedraw(hwnd, FALSE);
 
@@ -3256,7 +3283,7 @@ static bool Notepad3_RestoreSessionTabs(HWND hwnd)
         WCHAR key[32] = { L'\0' };
         StringCchPrintfW(key, COUNTOF(key), L"File%li", i);
         WCHAR wchFile[PATHLONG_MAX_CCH] = { L'\0' };
-        if (IniFileGetString(Paths.IniFile, L"Session", key, L"", wchFile, COUNTOF(wchFile)) == 0) {
+        if (IniFileGetString(hpSessionIni, L"Session", key, L"", wchFile, COUNTOF(wchFile)) == 0) {
             continue;
         }
         HPATHL hp = Path_Allocate(wchFile);
@@ -3293,6 +3320,7 @@ static bool Notepad3_RestoreSessionTabs(HWND hwnd)
     SendMessage(hwnd, WM_SIZE, SIZE_RESTORED, MAKELPARAM(rc.right, rc.bottom));
     RedrawWindow(hwnd, NULL, NULL, RDW_INVALIDATE | RDW_ERASE | RDW_FRAME | RDW_ALLCHILDREN | RDW_UPDATENOW);
 
+        Path_Release(hpSessionIni);
     return openedAny;
 }
 
@@ -12939,6 +12967,9 @@ bool FileLoad(const HPATHL hfile_pth, const FileLoadFlags fLoadFlags, const DocP
     }
     UpdateToolbar_Now(Globals.hwndMain);
     TabDoc_AfterFileLoad();
+    // Persist the tab list after every file load (Notepad-- style), so the
+    // session survives even if the window is closed without a clean shutdown.
+    Notepad3_SaveSessionTabs();
 
     return fSuccess;
 }
