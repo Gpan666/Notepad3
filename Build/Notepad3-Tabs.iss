@@ -19,7 +19,7 @@ DefaultGroupName=Notepad3 (Tabbed Edition)
 UninstallDisplayIcon={app}\Notepad3.exe
 Compression=lzma2/max
 SolidCompression=yes
-OutputDir=InstallerOutput
+OutputDir=..\InstallerOutput
 OutputBaseFilename=Notepad3-Tabs-x64-setup-{#AppVer}
 ArchitecturesInstallIn64BitMode=x64
 DisableProgramGroupPage=yes
@@ -34,12 +34,12 @@ Name: "desktopicon"; Description: "Create a desktop shortcut"; GroupDescription:
 Name: "addtopath"; Description: "Add installation directory to PATH"; GroupDescription: "Environment:"
 
 [Files]
-Source: "Bin\Release_x64_v145\Notepad3.exe"; DestDir: "{app}"; Flags: ignoreversion
-Source: "Bin\Release_x64_v145\minipath.exe"; DestDir: "{app}"; Flags: ignoreversion
-Source: "Bin\Release_x64_v145\np3encrypt.exe"; DestDir: "{app}"; Flags: ignoreversion
-Source: "Bin\Release_x64_v145\lng\*"; DestDir: "{app}\lng"; Flags: ignoreversion recursesubdirs createallsubdirs
-Source: "Build\Notepad3.ini"; DestDir: "{app}"; Flags: onlyifdoesntexist
-Source: "TABS.md"; DestDir: "{app}"; Flags: ignoreversion
+Source: "..\Bin\Release_x64_v145\Notepad3.exe"; DestDir: "{app}"; Flags: ignoreversion
+Source: "..\Bin\Release_x64_v145\minipath.exe"; DestDir: "{app}"; Flags: ignoreversion
+Source: "..\Bin\Release_x64_v145\np3encrypt.exe"; DestDir: "{app}"; Flags: ignoreversion
+Source: "..\Bin\Release_x64_v145\lng\*"; DestDir: "{app}\lng"; Flags: ignoreversion recursesubdirs createallsubdirs
+Source: "..\Build\Notepad3.ini"; DestDir: "{app}"; Flags: onlyifdoesntexist
+Source: "..\TABS.md"; DestDir: "{app}"; Flags: ignoreversion
 
 [Icons]
 Name: "{group}\Notepad3 (Tabbed Edition)"; Filename: "{app}\Notepad3.exe"
