@@ -2184,9 +2184,7 @@ HWND InitInstance(const HINSTANCE hInstance, int nCmdShow)
 
         if (!s_IsThisAnElevatedRelaunch && Path_IsExistingDirectory(hfile_pth)) {
             if (OpenFileDlg(Globals.hwndMain, hfile_pth, hfile_pth)) {
-                if (TabDoc_NewTabForNextDocument(hwndMain)) {
-                    bOpened = FileLoad(hfile_pth, fLoadFlags, 0, 0);
-                }
+                bOpened = FileLoad(hfile_pth, fLoadFlags, 0, 0);
             }
         } else {
             HPATHL const hpthFileToOpen = s_IsThisAnElevatedRelaunch ? s_hpthRelaunchElevatedFile : hfile_pth;
@@ -3267,9 +3265,7 @@ static bool Notepad3_RestoreSessionTabs(HWND hwnd)
         if (!openedAny) {
             openedAny = FileLoad(hp, flg, 0, 0);
         } else {
-            if (TabDoc_NewTabForNextDocument(hwnd)) {
-                (void)FileLoad(hp, flg, 0, 0);
-            }
+            (void)FileLoad(hp, flg, 0, 0);
         }
         Path_Release(hp);
     }

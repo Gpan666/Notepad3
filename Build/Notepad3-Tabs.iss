@@ -45,6 +45,28 @@ Source: "..\TABS.md"; DestDir: "{app}"; Flags: ignoreversion
 Name: "{group}\Notepad3 (Tabbed Edition)"; Filename: "{app}\Notepad3.exe"
 Name: "{autodesktop}\Notepad3 (Tabbed Edition)"; Filename: "{app}\Notepad3.exe"; Tasks: desktopicon
 
+[Registry]
+; Register Notepad3 as a chooseable default app (no admin needed, HKCU only).
+Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\App Paths\Notepad3.exe"; ValueType: string; ValueName: ""; ValueData: "{app}\Notepad3.exe"; Flags: uninsdeletekey
+Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\App Paths\Notepad3.exe"; ValueType: string; ValueName: "Path"; ValueData: "{app}"; Flags: uninsdeletekey
+Root: HKCU; Subkey: "Software\Classes\Notepad3.Tabbed.txt"; ValueType: string; ValueName: ""; ValueData: "Notepad3 Text Document"; Flags: uninsdeletekey
+Root: HKCU; Subkey: "Software\Classes\Notepad3.Tabbed.txt\DefaultIcon"; ValueType: string; ValueName: ""; ValueData: "{app}\Notepad3.exe,0"; Flags: uninsdeletekey
+Root: HKCU; Subkey: "Software\Classes\Notepad3.Tabbed.txt\shell\open\command"; ValueType: string; ValueName: ""; ValueData: """{app}\Notepad3.exe"" ""%1"""; Flags: uninsdeletekey
+Root: HKCU; Subkey: "Software\Classes\Applications\Notepad3.exe"; ValueType: string; ValueName: "FriendlyAppName"; ValueData: "Notepad3 (Tabbed Edition)"; Flags: uninsdeletekey
+Root: HKCU; Subkey: "Software\Classes\Applications\Notepad3.exe\shell\open\command"; ValueType: string; ValueName: ""; ValueData: """{app}\Notepad3.exe"" ""%1"""; Flags: uninsdeletekey
+; Appear in the "Choose an app" list for common text file types.
+Root: HKCU; Subkey: "Software\Classes\.txt\OpenWithProgids"; ValueType: string; ValueName: "Notepad3.Tabbed.txt"; ValueData: ""; Flags: uninsdeletevalue
+Root: HKCU; Subkey: "Software\Classes\.log\OpenWithProgids"; ValueType: string; ValueName: "Notepad3.Tabbed.txt"; ValueData: ""; Flags: uninsdeletevalue
+Root: HKCU; Subkey: "Software\Classes\.ini\OpenWithProgids"; ValueType: string; ValueName: "Notepad3.Tabbed.txt"; ValueData: ""; Flags: uninsdeletevalue
+Root: HKCU; Subkey: "Software\Classes\.md\OpenWithProgids"; ValueType: string; ValueName: "Notepad3.Tabbed.txt"; ValueData: ""; Flags: uninsdeletevalue
+Root: HKCU; Subkey: "Software\Classes\.json\OpenWithProgids"; ValueType: string; ValueName: "Notepad3.Tabbed.txt"; ValueData: ""; Flags: uninsdeletevalue
+Root: HKCU; Subkey: "Software\Classes\.xml\OpenWithProgids"; ValueType: string; ValueName: "Notepad3.Tabbed.txt"; ValueData: ""; Flags: uninsdeletevalue
+Root: HKCU; Subkey: "Software\Classes\.csv\OpenWithProgids"; ValueType: string; ValueName: "Notepad3.Tabbed.txt"; ValueData: ""; Flags: uninsdeletevalue
+Root: HKCU; Subkey: "Software\Classes\.bat\OpenWithProgids"; ValueType: string; ValueName: "Notepad3.Tabbed.txt"; ValueData: ""; Flags: uninsdeletevalue
+Root: HKCU; Subkey: "Software\Classes\.ps1\OpenWithProgids"; ValueType: string; ValueName: "Notepad3.Tabbed.txt"; ValueData: ""; Flags: uninsdeletevalue
+Root: HKCU; Subkey: "Software\Classes\.cpp\OpenWithProgids"; ValueType: string; ValueName: "Notepad3.Tabbed.txt"; ValueData: ""; Flags: uninsdeletevalue
+Root: HKCU; Subkey: "Software\Classes\.py\OpenWithProgids"; ValueType: string; ValueName: "Notepad3.Tabbed.txt"; ValueData: ""; Flags: uninsdeletevalue
+
 [Run]
 Filename: "{app}\Notepad3.exe"; Description: "Launch Notepad3 (Tabbed Edition)"; Flags: nowait postinstall skipifsilent
 

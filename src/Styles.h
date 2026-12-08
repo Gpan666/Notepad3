@@ -57,6 +57,7 @@ bool     Style_InsertThemesMenu(HMENU hMenuBar);
 bool     Style_DynamicThemesMenuCmd(int cmd);
 
 float  Style_GetCurrentLexerFontSize();
+void   Style_GetDefaultFontName(LPWSTR lpszFont, int cchFont);
 void   Style_SetLexer(HWND hwnd,PEDITLEXER pLexNew);
 void   Style_FillRelatedStyles(HWND hwnd, const PEDITLEXER pLexer);
 void   Style_SetUrlHotSpot(HWND hwnd);

@@ -132,19 +132,20 @@ static HFONT _TabDoc_EnsureGlyphFont(void)
     if (!s_hwndTab || !IsWindow(s_hwndTab)) {
         return NULL;
     }
-    LOGFONTW lf = { 0 };
-    NONCLIENTMETRICSW ncm = { 0 };
-    ncm.cbSize = sizeof(NONCLIENTMETRICSW);
-    if (SystemParametersInfoW(SPI_GETNONCLIENTMETRICS, ncm.cbSize, &ncm, 0)) {
-        lf = ncm.lfMessageFont;
-        lf.lfHeight = -ScaleIntToDPI(s_hwndTab, 10);
-        lf.lfWeight = FW_SEMIBOLD;
-    } else {
-        lf.lfHeight = -ScaleIntToDPI(s_hwndTab, 10);
-        lf.lfWeight = FW_SEMIBOLD;
-        lf.lfCharSet = DEFAULT_CHARSET;
-        StringCchCopyW(lf.lfFaceName, LF_FACESIZE, L"Segoe UI");
+    // Use Notepad3's own default font (same font as the editor), as requested.
+    WCHAR wchFont[LF_FACESIZE] = { L'\0' };
+    Style_GetDefaultFontName(wchFont, COUNTOF(wchFont));
+    HDC const hdc = GetDC(s_hwndTab);
+    int const iLogPixelsY = hdc ? GetDeviceCaps(hdc, LOGPIXELSY) : 96;
+    if (hdc) {
+        ReleaseDC(s_hwndTab, hdc);
     }
+    float const fPt = Style_GetBaseFontSize();
+    LOGFONTW lf = { 0 };
+    lf.lfHeight = -MulDiv((int)max_i(1, (int)(fPt + 0.5f)), iLogPixelsY, 72);
+    lf.lfWeight = FW_REGULAR;
+    lf.lfCharSet = DEFAULT_CHARSET;
+    StringCchCopyW(lf.lfFaceName, LF_FACESIZE, wchFont);
     s_hfTabGlyph = CreateFontIndirectW(&lf);
     return s_hfTabGlyph;
 }
@@ -162,19 +163,19 @@ static void _PlusBtnEnsureFont(HWND hwnd)
     if (!hwnd || !IsWindow(hwnd) || s_hfPlusBtn) {
         return;
     }
-    LOGFONTW lf = { 0 };
-    NONCLIENTMETRICSW ncm = { 0 };
-    ncm.cbSize = sizeof(NONCLIENTMETRICSW);
-    if (SystemParametersInfoW(SPI_GETNONCLIENTMETRICS, ncm.cbSize, &ncm, 0)) {
-        lf = ncm.lfMessageFont;
-        lf.lfHeight = -ScaleIntToDPI(hwnd, 14);
-        lf.lfWeight = FW_SEMIBOLD;
-    } else {
-        lf.lfHeight = -ScaleIntToDPI(hwnd, 14);
-        lf.lfWeight = FW_SEMIBOLD;
-        lf.lfCharSet = DEFAULT_CHARSET;
-        StringCchCopyW(lf.lfFaceName, LF_FACESIZE, L"Segoe UI");
+    WCHAR wchFont[LF_FACESIZE] = { L'\0' };
+    Style_GetDefaultFontName(wchFont, COUNTOF(wchFont));
+    HDC const hdc = GetDC(hwnd);
+    int const iLogPixelsY = hdc ? GetDeviceCaps(hdc, LOGPIXELSY) : 96;
+    if (hdc) {
+        ReleaseDC(hwnd, hdc);
     }
+    float const fPt = Style_GetBaseFontSize();
+    LOGFONTW lf = { 0 };
+    lf.lfHeight = -MulDiv(max_i(1, (int)(fPt + 0.5f)) + 2, iLogPixelsY, 72);
+    lf.lfWeight = FW_REGULAR;
+    lf.lfCharSet = DEFAULT_CHARSET;
+    StringCchCopyW(lf.lfFaceName, LF_FACESIZE, wchFont);
     s_hfPlusBtn = CreateFontIndirectW(&lf);
 }
 

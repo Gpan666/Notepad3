@@ -3526,6 +3526,19 @@ static inline void GetDefaultCodeFont(LPWSTR pwchFontName, int cchFont, int iSta
 }
 
 
+//=============================================================================
+//
+//  Style_GetDefaultFontName() - Notepad3's current default editor font
+//
+void Style_GetDefaultFontName(LPWSTR lpszFont, int cchFont)
+{
+    GetDefaultCodeFont(lpszFont, cchFont, 0);
+    if (StrIsEmpty(lpszFont)) {
+        StringCchCopy(lpszFont, cchFont, L"Courier New");
+    }
+}
+
+
 static inline void GetDefaultTextFont(LPWSTR pwchFontName, int cchFont, int iStartIdx)
 {
     pwchFontName[0] = L'\0';
