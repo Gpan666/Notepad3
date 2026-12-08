@@ -13850,7 +13850,7 @@ static int ZoomPercentToSciLevel(int percent)
 
 bool NP3_IsDisposableEmptyUntitledBuffer(void)
 {
-    return _IsDisposableEmptyUntitledBuffer();
+    return Path_IsEmpty(Paths.CurrentFile) && (SciCall_GetTextLength() == 0);
 }
 
 void NP3_ApplyZoom(int percent)
