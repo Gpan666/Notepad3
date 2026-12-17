@@ -12624,9 +12624,11 @@ bool FileLoad(const HPATHL hfile_pth, const FileLoadFlags fLoadFlags, const DocP
 
     if (fLoadFlags & FLF_New) {
 
-        // Tabbed edition: create a new tab for "New" unless the current tab is a
-        // fresh disposable empty untitled buffer, so previous documents stay open.
-        bool const reuseCurrent = NP3_IsDisposableEmptyUntitledBuffer();
+        // Tabbed edition: create a new tab for an interactive "New" (Ctrl+N)
+        // unless the current tab is a fresh disposable empty untitled buffer.
+        // FLF_DontSave means this is an internal reset of the current tab
+        // (closing the last tab / close all / split to window) — never add a tab.
+        bool const reuseCurrent = (fLoadFlags & FLF_DontSave) || NP3_IsDisposableEmptyUntitledBuffer();
         if (!reuseCurrent && !TabDoc_NewTabForNextDocument(Globals.hwndMain)) {
             return false;
         }
