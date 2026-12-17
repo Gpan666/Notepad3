@@ -1,4 +1,5 @@
 name: Build
+# ci-active: reindex after actions re-enable
 
 # Skip the build when only documentation / metadata files change.
 # `paths-ignore` evaluates per file: if EVERY changed file matches the list,
