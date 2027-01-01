@@ -12678,6 +12678,10 @@ bool FileLoad(const HPATHL hfile_pth, const FileLoadFlags fLoadFlags, const DocP
             ShowZoomCallTip();
         }
 
+        // Sync the tab's stored path/title with the now-empty document so a
+        // reset tab (e.g. closing the last tab) does not keep the old file name.
+        TabDoc_AfterFileLoad();
+        Notepad3_SaveSessionTabs();
         return true;
     }
 
