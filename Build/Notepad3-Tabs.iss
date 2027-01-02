@@ -54,22 +54,24 @@ Root: HKCU; Subkey: "Software\Classes\Notepad3.Tabbed.txt\DefaultIcon"; ValueTyp
 Root: HKCU; Subkey: "Software\Classes\Notepad3.Tabbed.txt\shell\open\command"; ValueType: string; ValueName: ""; ValueData: """{app}\Notepad3.exe"" ""%1"""; Flags: uninsdeletekey
 Root: HKCU; Subkey: "Software\Classes\Applications\Notepad3.exe"; ValueType: string; ValueName: "FriendlyAppName"; ValueData: "Notepad3 (Tabbed Edition)"; Flags: uninsdeletekey
 Root: HKCU; Subkey: "Software\Classes\Applications\Notepad3.exe\shell\open\command"; ValueType: string; ValueName: ""; ValueData: """{app}\Notepad3.exe"" ""%1"""; Flags: uninsdeletekey
-; Appear in the "Choose an app" list for common text file types.
+; Appear in the "Choose an app" list for basic plain-text file types only.
 Root: HKCU; Subkey: "Software\Classes\.txt\OpenWithProgids"; ValueType: string; ValueName: "Notepad3.Tabbed.txt"; ValueData: ""; Flags: uninsdeletevalue
 Root: HKCU; Subkey: "Software\Classes\.log\OpenWithProgids"; ValueType: string; ValueName: "Notepad3.Tabbed.txt"; ValueData: ""; Flags: uninsdeletevalue
 Root: HKCU; Subkey: "Software\Classes\.ini\OpenWithProgids"; ValueType: string; ValueName: "Notepad3.Tabbed.txt"; ValueData: ""; Flags: uninsdeletevalue
 Root: HKCU; Subkey: "Software\Classes\.md\OpenWithProgids"; ValueType: string; ValueName: "Notepad3.Tabbed.txt"; ValueData: ""; Flags: uninsdeletevalue
-Root: HKCU; Subkey: "Software\Classes\.json\OpenWithProgids"; ValueType: string; ValueName: "Notepad3.Tabbed.txt"; ValueData: ""; Flags: uninsdeletevalue
-Root: HKCU; Subkey: "Software\Classes\.xml\OpenWithProgids"; ValueType: string; ValueName: "Notepad3.Tabbed.txt"; ValueData: ""; Flags: uninsdeletevalue
-Root: HKCU; Subkey: "Software\Classes\.csv\OpenWithProgids"; ValueType: string; ValueName: "Notepad3.Tabbed.txt"; ValueData: ""; Flags: uninsdeletevalue
-; NOTE: executable/script types (.bat, .cmd, .ps1, .py) are intentionally NOT
+; NOTE: executable/script types (.bat, .cmd, .ps1, .py, ...) are intentionally NOT
 ; registered here — doing so makes Explorer treat them as text documents
 ; instead of running them.
-; Remove script-type registrations written by older builds (they broke execution).
+; Clean up registrations written by older builds: script types (they broke
+; execution) and extra data types that are no longer offered by default.
 Root: HKCU; Subkey: "Software\Classes\.bat\OpenWithProgids"; ValueType: none; ValueName: "Notepad3.Tabbed.txt"; Flags: deletevalue
+Root: HKCU; Subkey: "Software\Classes\.cmd\OpenWithProgids"; ValueType: none; ValueName: "Notepad3.Tabbed.txt"; Flags: deletevalue
 Root: HKCU; Subkey: "Software\Classes\.ps1\OpenWithProgids"; ValueType: none; ValueName: "Notepad3.Tabbed.txt"; Flags: deletevalue
 Root: HKCU; Subkey: "Software\Classes\.py\OpenWithProgids"; ValueType: none; ValueName: "Notepad3.Tabbed.txt"; Flags: deletevalue
 Root: HKCU; Subkey: "Software\Classes\.cpp\OpenWithProgids"; ValueType: none; ValueName: "Notepad3.Tabbed.txt"; Flags: deletevalue
+Root: HKCU; Subkey: "Software\Classes\.json\OpenWithProgids"; ValueType: none; ValueName: "Notepad3.Tabbed.txt"; Flags: deletevalue
+Root: HKCU; Subkey: "Software\Classes\.xml\OpenWithProgids"; ValueType: none; ValueName: "Notepad3.Tabbed.txt"; Flags: deletevalue
+Root: HKCU; Subkey: "Software\Classes\.csv\OpenWithProgids"; ValueType: none; ValueName: "Notepad3.Tabbed.txt"; Flags: deletevalue
 
 [Run]
 Filename: "{app}\Notepad3.exe"; Description: "Launch Notepad3 (Tabbed Edition)"; Flags: nowait postinstall skipifsilent
